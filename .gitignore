@@ -6,3 +6,6 @@ modernpro-coverletter.pdf
 
 template/coverletter.pdf
 template/statement.pdf
+.agents/runs/
+.agents/queue/
+.agents/sessions.json
