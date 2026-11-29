@@ -1,5 +1,48 @@
 # Changelog
 
+## [1.1.0] - 2026-11-29
+
+### Added
+
+- `closing.signature` for rendering a left-aligned signature image between the
+  salutation and typed name using `signature-spacing`.
+- `layout.paper` (default `"a4"`) supporting any Typst paper size (such as
+  `"us-letter"`) while keeping the masthead at the same distance from the
+  top-left corner.
+- `layout.recipient-line-spacing` and matching `recipient-line-spacing` rhythm
+  tokens (`0.45em` compact, `0.55em` default, `0.7em` relaxed) for tighter
+  recipient address blocks.
+- Automatic PDF title and author metadata via `set document` derived from the
+  plain text of `profile.name` (and statement `title`), while preserving user
+  `#set document(...)` overrides.
+- Local verification harness (`scripts/check.sh` with `--ci`, `--png`, and
+  `--diff`) and fictional regression fixtures (`tests/two-page-letter.typ`,
+  `tests/stress-statement.typ`, `tests/signature.typ`, `tests/refs.bib`).
+
+### Changed
+
+- Removed the secondary rule beneath the statement title (`doc-title-rule-gap`
+  and `statement-title-rule-gap` remain accepted as no-ops) and collapsed the
+  title-to-leading-H1 gap via weak spacing so it equals the larger of
+  `doc-title-content-gap` and `heading-1-before`.
+- Upgraded statement level-1 headings to `12pt` bold in the accent colour
+  (`#1e3a5f` by default; overridable via `theme.heading-1-size`). Level-2
+  headings remain `10.8pt` italic ink.
+- Enabled the compact continuation header (`Name · Cover letter · n / N`) by
+  default on multi-page cover letters (`layout.repeat-header: true`), matching
+  statements; single-page letters remain unmarked and explicit
+  `layout.repeat-header: false` keeps the previous behaviour.
+- Tightened recipient block line spacing to `recipient-line-spacing` while
+  keeping the gap to the subject unchanged.
+- Declared `compiler = "0.15.0"` and excluded `/tests/` and `/scripts/` in
+  `typst.toml`.
+
+### Documentation
+
+- Updated the README with 1.1.0 defaults, new layout and closing options,
+  signature and US Letter recipes, and regenerated previews, thumbnail, and
+  `example-statement.pdf`.
+
 ## [1.0.3] - 2026-09-29
 
 ### Fixed

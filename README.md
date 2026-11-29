@@ -38,7 +38,7 @@ shared-file dependency.
 Create and compile a project with the Typst CLI:
 
 ```bash
-typst init @preview/modernpro-coverletter:1.0.3
+typst init @preview/modernpro-coverletter:1.1.0
 cd modernpro-coverletter
 typst compile coverletter.typ
 typst compile statement.typ
@@ -71,7 +71,7 @@ recompilation while editing.
 Keep your identity beside the letter content in the same source file:
 
 ```typst
-#import "@preview/modernpro-coverletter:1.0.3": *
+#import "@preview/modernpro-coverletter:1.1.0": *
 
 #let profile = (
   name: [Dr. Nova Placeholder],
@@ -106,7 +106,7 @@ Close by explaining the fit and thanking the committee.
 ```
 
 The default closing is `Sincerely,` followed by the profile name. Override it
-only when needed:
+only when needed (including an optional signature image via `closing.signature`):
 
 ```typst
 closing: (
@@ -166,7 +166,7 @@ second-level Typst headings are styled automatically, so a research statement
 stays easy to edit:
 
 ```typst
-#import "@preview/modernpro-coverletter:1.0.3": *
+#import "@preview/modernpro-coverletter:1.1.0": *
 
 #let profile = (
   name: [Dr. Nova Placeholder],
@@ -193,9 +193,14 @@ Describe the placeholder projects, methods, and contributions.
 Set out the next phase of the programme.
 ```
 
-Use level-one headings (`= Heading`) for the major argument. Prefer three to
-five descriptive sections over many short fragments. Statements add a compact
-continuation header from page 2 by default.
+Use level-one headings (`= Heading`) for the major argument and level-two
+headings (`== Subheading`) for subsections. Level-one headings render at 12pt
+bold in the accent colour (`#1e3a5f` by default, overridable via
+`theme.heading-1-size`), while level-two headings render at 10.8pt italic ink.
+The statement title sits cleanly below the masthead rule with no secondary rule
+and collapses its bottom gap against a leading level-one heading. Prefer three
+to five descriptive sections over many short fragments. Both cover letters and
+statements add a compact continuation header from page 2 by default.
 
 ## Keep every document self-contained
 
@@ -222,11 +227,12 @@ The CV, cover letter, and statement use the same tokens.
 | | |
 | --- | --- |
 | Family | PT Serif, falling back to Libertinus Serif — one family, two weights |
-| Sizes | 8.8pt captions · 9.8pt recipient and address · 10.8pt body · 15pt statement title · 18pt name |
+| Sizes | 8.8pt captions · 9.8pt recipient and address · 10.8pt body · 12pt statement H1 · 15pt statement title · 18pt name |
 | Colours | `#1f2933` ink · `#667085` muted · `#1e3a5f` accent · `#dde3ea` rules |
-| Margins | 2.2cm left and right · fixed 2cm top, matching modernpro-cv |
+| Paper & margins | A4 default (`layout.paper` supports any Typst paper name) · 2.2cm left and right · fixed 2cm top, matching modernpro-cv |
 | Header | Split grid: name, role, and location left; stacked contacts right; accent rule below |
 | Paragraph style | Left aligned, no first-line indent, block paragraphs |
+| PDF metadata | Title (`<Name> — Cover letter` or `<Name> — <statement title>`) and author (`<Name>`) set automatically; overridable with `#set document(...)` |
 
 The matching left and right margins align the endpoints of the header rule
 across the application. Its vertical position depends on the header's minimum
@@ -244,8 +250,8 @@ optional settings are grouped by purpose:
 | Group | Use it for |
 | --- | --- |
 | `theme` | Fonts, semantic colours, sizes, and weights |
-| `layout` | Margins, paragraph rhythm, header layout, and continuation behaviour |
-| `closing` | Sign-off, signature spacing, and enclosures |
+| `layout` | Paper size, margins, paragraph and recipient rhythm, header layout, and continuation behaviour |
+| `closing` | Sign-off, optional signature image, signature spacing, and enclosures |
 
 The semantic theme keys match modernpro-cv:
 
@@ -265,9 +271,11 @@ Common layout keys are:
 | Key | Purpose | Default |
 | --- | --- | --- |
 | `preset` | Coordinated document rhythm: `"compact"`, `"default"`, or `"relaxed"` | `"default"` |
+| `paper` | Typst paper size name (for example `"a4"` or `"us-letter"`) | `"a4"` |
 | `margin` | Page margins | Academic margins above |
 | `first-line-indent` | Paragraph indent | `0em` |
 | `line-spacing` | Typst paragraph leading | `0.85em` at the default preset |
+| `recipient-line-spacing` | Leading for the recipient address lines and date | `0.55em` (`0.45em` compact, `0.7em` relaxed) |
 | `paragraph-spacing` | Space between paragraphs | `1.55em` at the default preset |
 | `justify` | Fully justify body text | `false` |
 | `header-style` | `"split"` or `"centered"` | `"split"` |
@@ -275,17 +283,25 @@ Common layout keys are:
 | `name-align` | Horizontal alignment of the name and role | `left` in split headers; `center` in centered headers |
 | `address-align` | Horizontal alignment of the address | `left` in split headers; `center` in centered headers |
 | `contact-align` | Horizontal alignment of contacts; icon lists keep labels aligned in their column | `right` in split headers; `center` in centered headers |
-| `repeat-header` | Add a compact continuation header from page 2 | cover letter: `false`; statement: `true` |
+| `repeat-header` | Add a compact continuation header from page 2 | `true` (cover letter and statement) |
 | `page-numbering` | Add current and total page count to continuation headers | `true` |
 | `header-height` | Minimum first-page identity area height; grows with content | `17mm` |
 | `contact-separator` | Separator between inline contact items | `" · "` |
 | `date-format` | Format for an automatic date | `[day] [month repr:long] [year]` |
 
 The full identity header is always part of the first page's document flow. Its
-position does not move when continuation behaviour changes. If `repeat-header`
-is enabled, later pages receive only a compact name, document label, and page
-count; contact details are not repeated or placed outside the accessible first
-page structure. Statements enable this behaviour by default.
+position does not move when continuation behaviour or paper size changes. If
+`repeat-header` is enabled (the default for both cover letters and statements),
+pages 2 and onward receive a compact name, document label, and `n / N` page
+count; single-page documents remain unmarked, and contact details are not
+repeated outside the accessible first-page structure. Set
+`layout: (repeat-header: false)` to suppress continuation headers on multi-page
+documents.
+
+PDF title and author metadata are populated automatically via `set document`
+from the plain text of `profile.name` (and `title` for statements). Place your
+own `#set document(...)` rule after `#show: coverletter.with(...)` or
+`#show: statement.with(...)` to override either field.
 
 ## Contacts
 
@@ -341,6 +357,34 @@ feature.
 
 ## Common recipes
 
+### Add a signature image
+
+Pass any Typst content (typically an `image(...)`) to `closing.signature`. It
+renders left-aligned between the salutation and your typed name using the
+existing `signature-spacing`:
+
+```typst
+closing: (
+  salutation: [Yours sincerely,],
+  signature: image("signature.svg", height: 1.1cm),
+  supplements: ([Enclosure: Curriculum vitae],),
+)
+```
+
+### Use US Letter paper
+
+`layout.paper` accepts any Typst paper name while keeping the masthead at the
+same distance from the top-left corner:
+
+```typst
+#show: coverletter.with(
+  profile: profile,
+  layout: (paper: "us-letter"),
+)
+```
+
+Use `statement.with` for a US Letter statement.
+
 ### Add enclosures
 
 ```typst
@@ -393,13 +437,26 @@ the header; reducing this value does not compress the contacts. For a matching
 CV and letter, use the same minimum with profiles and layouts that fit inside
 it. Different content or photo layouts can still require different heights.
 
-### Disable a statement continuation header
+### Disable the continuation header
+
+Multi-page cover letters and statements both show a compact continuation header
+from page 2 by default. Turn it off with `repeat-header: false`:
 
 ```typst
-#show: statement.with(
+#show: coverletter.with(
   profile: profile,
-  title: [Research Statement],
   layout: (repeat-header: false),
+)
+```
+
+Use `statement.with` to disable continuation headers on a statement.
+
+### Adjust recipient address line spacing
+
+```typst
+#show: coverletter.with(
+  profile: profile,
+  layout: (recipient-line-spacing: 0.45em),
 )
 ```
 
@@ -422,7 +479,9 @@ accepted spelling of `preset`.
 The recipient aliases `start-title` and `cl-title` still map to `greeting` and
 `subject`. `institution` remains an alias for `organization`, and `position`
 remains an alias for `role`. The legacy `salutation` argument controls the
-closing sign-off.
+closing sign-off. `doc-title-rule-gap` and `statement-title-rule-gap` remain
+accepted as no-ops now that the rule under the statement title has been removed,
+and `layout: (repeat-header: false)` preserves pre-1.1.0 cover letter behaviour.
 
 New documents should use `profile`, `recipient`, and the three settings shown in
 the quick start.
@@ -472,7 +531,15 @@ typst compile example-coverletter.typ
 typst compile example-statement.typ
 ```
 
-Run the header regression checks, including centered headers with long labels:
+Run the full local verification harness (compiles examples, starters, and all
+regression fixtures):
+
+```bash
+bash scripts/check.sh
+```
+
+Run the header regression checks directly, including centered headers with long
+labels:
 
 ```bash
 typst compile --root . tests/header-overflow.typ /tmp/letter-header.pdf
