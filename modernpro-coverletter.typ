@@ -24,7 +24,7 @@
   doc-title-size: 15pt,
   role-size: 10.5pt,
   subject-size: 10.8pt,
-  heading-1-size: 11pt,
+  heading-1-size: 12pt,
   heading-2-size: 10.8pt,
   body-size: 10.8pt,
   recipient-size: 9.8pt,
@@ -68,6 +68,32 @@
   return default
 }
 
+#let _plain-text(value) = {
+  if value == none {
+    ""
+  } else if type(value) == str {
+    value
+  } else if type(value) == content {
+    if value.func() == metadata {
+      ""
+    } else if value.has("text") {
+      value.text
+    } else if value.has("children") {
+      value.children.map(_plain-text).join()
+    } else if value.has("body") {
+      _plain-text(value.body)
+    } else if value.func() == [ ].func() or value.func() == linebreak {
+      " "
+    } else {
+      ""
+    }
+  } else {
+    str(value)
+  }
+}
+
+#let _clean-plain-text(value) = _plain-text(value).replace("\u{00a0}", " ").trim()
+
 // A small set of rhythm presets keeps the public API simple while preserving
 // precise overrides for long or unusually dense documents.
 #let letter-rhythm(preset) = if preset == "compact" {
@@ -78,6 +104,7 @@
     header-rule-gap: 4.8pt,
     header-content-gap: 7pt,
     recipient-top-gap: 0.3em,
+    recipient-line-spacing: 0.45em,
     recipient-subject-gap: 0.8em,
     subject-after-gap: 0.65em,
     doc-title-top-gap: 0.3em,
@@ -96,6 +123,7 @@
     header-rule-gap: 8pt,
     header-content-gap: 14pt,
     recipient-top-gap: 0.65em,
+    recipient-line-spacing: 0.7em,
     recipient-subject-gap: 1.4em,
     subject-after-gap: 1.15em,
     doc-title-top-gap: 0.65em,
@@ -114,6 +142,7 @@
     header-rule-gap: 7pt,
     header-content-gap: 12pt,
     recipient-top-gap: 0.5em,
+    recipient-line-spacing: 0.55em,
     recipient-subject-gap: 1.15em,
     subject-after-gap: 0.95em,
     doc-title-top-gap: 0.5em,
@@ -169,7 +198,7 @@
   )
   let rhythm = letter-rhythm(resolved-preset)
   let centered = _option(layout, "header-style", "split") == "centered"
-  let resolved-repeat-header = as-bool(_option(layout, "repeat-header", false))
+  let resolved-repeat-header = as-bool(_option(layout, "repeat-header", true))
 
   let resolved-margin = _option(layout, "margin", margin)
   if resolved-margin == none {
@@ -252,6 +281,7 @@
     header-rule-gap: _option(layout, "header-rule-gap", rhythm.header-rule-gap),
     header-content-gap: _option(layout, "header-content-gap", rhythm.header-content-gap),
     recipient-top-gap: _option(layout, "recipient-top-gap", rhythm.recipient-top-gap),
+    recipient-line-spacing: _option(layout, "recipient-line-spacing", rhythm.recipient-line-spacing),
     recipient-subject-gap: _option(layout, "recipient-subject-gap", rhythm.recipient-subject-gap),
     subject-after-gap: _option(layout, "subject-after-gap", rhythm.subject-after-gap),
     doc-title-top-gap: _option-any(layout, ("doc-title-top-gap", "statement-title-top-gap"), rhythm.doc-title-top-gap),
@@ -261,6 +291,7 @@
     heading-1-after: _option(layout, "heading-1-after", rhythm.heading-1-after),
     heading-2-before: _option(layout, "heading-2-before", rhythm.heading-2-before),
     heading-2-after: _option(layout, "heading-2-after", rhythm.heading-2-after),
+    paper: _option(layout, "paper", "a4"),
     preset: resolved-preset,
     repeat-header: resolved-repeat-header,
     page-numbering: as-bool(_option(layout, "page-numbering", true)),
@@ -486,7 +517,7 @@
 
   v(cfg.recipient-top-gap)
   block(breakable: false)[
-    #set par(leading: cfg.line-spacing, spacing: 0pt)
+    #set par(leading: cfg.recipient-line-spacing, spacing: 0pt)
     #grid(
       columns: (1fr, auto),
       column-gutter: 1.5em,
@@ -533,6 +564,11 @@
 
     #if closing-cfg.salutation != none {
       text(cfg.body-size, fill: cfg.text, weight: closing-cfg.salutation-weight)[#closing-cfg.salutation]
+      v(closing-cfg.signature-spacing)
+    }
+
+    #if is-filled(closing-cfg.signature) {
+      block(above: 0pt, below: 0pt)[#align(left, closing-cfg.signature)]
       v(closing-cfg.signature-spacing)
     }
 
@@ -639,6 +675,7 @@
   )
   let closing-cfg = (
     salutation: _option(closing, "salutation", salutation),
+    signature: _option(closing, "signature", none),
     supplements: _option(closing, "supplements", supplements),
     salutation-weight: _option(closing, "salutation-weight", salutation-weight),
     signature-weight: _option(closing, "signature-weight", signature-weight),
@@ -647,7 +684,20 @@
     supplement-spacing: _option(closing, "supplement-spacing", supplement-spacing),
   )
 
+  let author-text = _clean-plain-text(cfg.name)
+  let doc-title = if author-text != "" {
+    author-text + " — Cover letter"
+  } else {
+    "Cover letter"
+  }
+
+  set document(
+    title: doc-title,
+    author: if author-text != "" { author-text } else { () },
+  )
+
   set page(
+    paper: cfg.paper,
     margin: cfg.margin,
     header: if cfg.repeat-header {
       context {
@@ -714,17 +764,6 @@
   layout: none,
   mainbody,
 ) = {
-  // Statements are normally multi-page academic documents. They receive the
-  // compact continuation header by default while preserving an explicit user
-  // choice to turn it off.
-  let statement-layout = if layout == none {
-    (repeat-header: true,)
-  } else if "repeat-header" in layout {
-    layout
-  } else {
-    layout + (repeat-header: true,)
-  }
-
   let cfg = resolve-letter-config(
     font-type: font-type,
     margin: margin,
@@ -753,12 +792,26 @@
     body-weight: body-weight,
     profile: profile,
     theme: theme,
-    layout: statement-layout,
+    layout: layout,
     preset: preset,
     accent: accent,
   )
 
+  let author-text = _clean-plain-text(cfg.name)
+  let statement-label = _clean-plain-text(_first-filled((title,), default: [Statement]))
+  let doc-title = if author-text != "" {
+    author-text + " — " + statement-label
+  } else {
+    statement-label
+  }
+
+  set document(
+    title: doc-title,
+    author: if author-text != "" { author-text } else { () },
+  )
+
   set page(
+    paper: cfg.paper,
     margin: cfg.margin,
     header: if cfg.repeat-header {
       context {
@@ -781,15 +834,17 @@
   )
   show link: set text(fill: cfg.accent)
 
-  show heading.where(level: 1): it => block(
-    above: 0pt,
-    below: 0pt,
-    sticky: true,
-  )[
-    #v(cfg.heading-1-before)
-    #text(cfg.heading-1-size, fill: cfg.heading, weight: "bold")[#it.body]
-    #v(cfg.heading-1-after)
-  ]
+  show heading.where(level: 1): it => {
+    v(cfg.heading-1-before, weak: true)
+    block(
+      above: 0pt,
+      below: 0pt,
+      sticky: true,
+    )[
+      #text(cfg.heading-1-size, fill: cfg.accent, weight: "bold")[#it.body]
+      #v(cfg.heading-1-after)
+    ]
+  }
 
   show heading.where(level: 2): it => block(
     above: 0pt,
@@ -804,22 +859,19 @@
   letter-header(cfg)
 
   // Deliberately not a `heading`: the level-1 show rule above would apply its
-  // own block spacing here and override the title's own rhythm tokens.
+  // own block spacing here and override the title's own rhythm tokens. Weak
+  // spacing below collapses with a leading H1's `heading-1-before`.
   if is-filled(title) {
     v(cfg.doc-title-top-gap)
     block(sticky: true, above: 0pt, below: 0pt)[
-      #block(above: 0pt, below: 0pt)[
-        #text(
-          cfg.doc-title-size,
-          fill: cfg.heading,
-          weight: "bold",
-          bottom-edge: "descender",
-        )[#title]
-      ]
-      #v(cfg.doc-title-rule-gap)
-      #line(length: 100%, stroke: cfg.rule-stroke + cfg.rule)
+      #text(
+        cfg.doc-title-size,
+        fill: cfg.heading,
+        weight: "bold",
+        bottom-edge: "descender",
+      )[#title]
     ]
-    v(cfg.doc-title-content-gap)
+    v(cfg.doc-title-content-gap, weak: true)
   }
 
   mainbody

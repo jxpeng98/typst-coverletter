@@ -214,7 +214,14 @@ compile_suite() {
     "two-page-letter" "tests/two-page-letter.typ" 0 || failures=$((failures + 1))
 
   compile_target "$src_root" "$pkg_root" "$out_pdf_dir" "$out_png_dir" "$skip_missing" \
+    "two-page-letter-us-letter" "tests/two-page-letter.typ" 0 \
+    --input paper=us-letter || failures=$((failures + 1))
+
+  compile_target "$src_root" "$pkg_root" "$out_pdf_dir" "$out_png_dir" "$skip_missing" \
     "stress-statement" "tests/stress-statement.typ" 0 || failures=$((failures + 1))
+
+  compile_target "$src_root" "$pkg_root" "$out_pdf_dir" "$out_png_dir" "$skip_missing" \
+    "signature" "tests/signature.typ" 0 || failures=$((failures + 1))
 
   if [ "$failures" -ne 0 ]; then
     echo "error: $failures compilation target(s) failed in $src_root" >&2

@@ -1,6 +1,9 @@
 // Two-page cover letter test: centred header, justified text, long subject,
 // two enclosures, and enough fictional body text to span two pages cleanly.
+// Optional --input paper=us-letter (default: a4).
 #import "../modernpro-coverletter.typ": *
+
+#let paper = sys.inputs.at("paper", default: "a4")
 
 #show: coverletter.with(
   profile: (
@@ -27,6 +30,7 @@
   layout: (
     header-style: "centered",
     justify: true,
+    paper: paper,
   ),
   closing: (
     salutation: [Yours sincerely,],
