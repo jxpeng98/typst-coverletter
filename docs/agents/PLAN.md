@@ -76,9 +76,9 @@ Polish the cover letter and statement details and usability within the existing 
 
 | ID | Owner | Strategy | Status |
 | --- | --- | --- | --- |
-| letter-t0-harness | antigravity | single | queued |
-| letter-t1-polish | antigravity | single | queued |
-| letter-t2-release-docs | antigravity | single | queued |
+| letter-t0-harness | antigravity | single | accepted |
+| letter-t1-polish | antigravity | single | accepted |
+| letter-t2-release-docs | antigravity | single | accepted |
 
 Spec coverage: t0 S7; t1 S1–S5 (code and tests); t2 S6 (all documentation). Tasks run in order, each starting from the previous task's commit.
 
@@ -97,3 +97,29 @@ Record the task, run ID, record path and accept or reject decision.
 When accepting, add `- Accepted commit: <full git commit hash>` on its own line.
 
 - 2026-11-29 planned: letter-t0-harness → letter-t1-polish → letter-t2-release-docs, queued for Antigravity (single, each task `--after` the previous one, base a fresh branch commit). Records: docs/agents/records/<task>-antigravity.md. Accept gate pending.
+
+### Acceptance on 2026-11-29
+
+The original harness run stopped during Antigravity toolbox construction. Both failed session databases identify the Qiongli orchestration tool. Its parameter schema contains a control-character range written with Unicode escapes that the Antigravity regex validator rejected. The retry used the original briefs and Antigravity’s native sandbox in a clean local clone, with the unrelated plugin temporarily disabled. Each task started after its predecessor produced its commit and record.
+
+- letter-t0-harness accepted with the final checks below. Run `da040b2cd20b48c6a16ea758e95ff1ef`, [agent record](records/letter-t0-harness-antigravity.md).
+- Accepted commit: 287753bacd4c178117b7a5c50d09f2cc474bf755
+- letter-t1-polish accepted with the final checks below. Run `f937f90673d04c418d91da7111649309`, [agent record](records/letter-t1-polish-antigravity.md).
+- Accepted commit: d831f59afa50011592ec2abb9e61340b271478f7
+- letter-t2-release-docs accepted with the final checks below. Run `7a76822a01b94bcebd26db10f48632d1`, [agent record](records/letter-t2-release-docs-antigravity.md).
+- Accepted commit: 353f09505a0de581cf4243d2c7d3b7dd8974e578
+
+- Review correction for styled names, independently overridden metadata fields and inherited paper sizes.
+- Accepted commit: 45e368653931fd0c6c95e7e339159f271399bff4
+
+| Specification | Observed result |
+| --- | --- |
+| S1 | The statement title has no second rule. The PDF positions for title/H1 spacing inputs of (20,0), (0,20), (12,20) and (20,12) pt coincide. All four add 20 pt relative to (0,0). The H1 uses the accent and defaults to 12 pt. |
+| S2 | Two-page letters and statements display 2/2 on the second page by default. Supplying false removes the continuation counter in both. The top 250 pixels of all seven baseline first pages match main exactly. |
+| S3 | The SVG signature appears between the salutation and the typed name. A separate two-page test confirms the closing order. |
+| S4 | The signature fixture checks the compact, default and relaxed recipient spacing values and an explicit override. The address, subject and greeting render in the expected order. |
+| S5 | Both entry points inherit US Letter and honour an explicit A5. Styled names and statement titles survive PDF export. Manual title and author set independently or together win over automatic values. |
+| S6 | Package and starter versions are 1.1.0, with compiler 0.15.0. Both tracked screenshots and the thumbnail match the final source renders exactly. The tracked statement PDF matches the rebuilt page at 100 ppi and contains the expected title and author. |
+| S7 | All 13 targets pass with Typst 0.15.1 in strict and CI modes. CI also passes with system fonts disabled. Injected compilation errors fail, unknown-font warnings fail in strict mode and pass in CI, and convergence warnings fail in CI. |
+
+The final diff against main shows 6 changed, 9 added, 0 removed and 1 unchanged page. The two header-overflow cases change by about one antialiased pixel or less outside the masthead. The other differences come from the planned address and statement treatment. The t0 baseline diff had 0 changed and 7 unchanged pages. All three original task commits have the required trailers.
