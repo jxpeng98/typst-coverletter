@@ -80,6 +80,8 @@
       value.text
     } else if value.has("children") {
       value.children.map(_plain-text).join()
+    } else if value.has("child") {
+      _plain-text(value.child)
     } else if value.has("body") {
       _plain-text(value.body)
     } else if value.func() == [ ].func() or value.func() == linebreak {
@@ -93,6 +95,12 @@
 }
 
 #let _clean-plain-text(value) = _plain-text(value).replace("\u{00a0}", " ").trim()
+
+#let _document-metadata(title, author, body) = context {
+  set document(title: title) if document.title == none
+  set document(author: author) if document.author == () and author != ""
+  body
+}
 
 // A small set of rhythm presets keeps the public API simple while preserving
 // precise overrides for long or unusually dense documents.
@@ -291,7 +299,7 @@
     heading-1-after: _option(layout, "heading-1-after", rhythm.heading-1-after),
     heading-2-before: _option(layout, "heading-2-before", rhythm.heading-2-before),
     heading-2-after: _option(layout, "heading-2-after", rhythm.heading-2-after),
-    paper: _option(layout, "paper", "a4"),
+    paper: _option(layout, "paper", none),
     preset: resolved-preset,
     repeat-header: resolved-repeat-header,
     page-numbering: as-bool(_option(layout, "page-numbering", true)),
@@ -691,13 +699,10 @@
     "Cover letter"
   }
 
-  set document(
-    title: doc-title,
-    author: if author-text != "" { author-text } else { () },
-  )
+  show: _document-metadata.with(doc-title, author-text)
 
+  set page(paper: cfg.paper) if cfg.paper != none
   set page(
-    paper: cfg.paper,
     margin: cfg.margin,
     header: if cfg.repeat-header {
       context {
@@ -805,13 +810,10 @@
     statement-label
   }
 
-  set document(
-    title: doc-title,
-    author: if author-text != "" { author-text } else { () },
-  )
+  show: _document-metadata.with(doc-title, author-text)
 
+  set page(paper: cfg.paper) if cfg.paper != none
   set page(
-    paper: cfg.paper,
     margin: cfg.margin,
     header: if cfg.repeat-header {
       context {

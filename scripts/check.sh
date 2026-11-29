@@ -223,6 +223,13 @@ compile_suite() {
   compile_target "$src_root" "$pkg_root" "$out_pdf_dir" "$out_png_dir" "$skip_missing" \
     "signature" "tests/signature.typ" 0 || failures=$((failures + 1))
 
+  local kind
+  for kind in letter statement; do
+    compile_target "$src_root" "$pkg_root" "$out_pdf_dir" "$out_png_dir" "$skip_missing" \
+      "document-settings-$kind" "tests/document-settings.typ" 0 \
+      --input "kind=$kind" || failures=$((failures + 1))
+  done
+
   if [ "$failures" -ne 0 ]; then
     echo "error: $failures compilation target(s) failed in $src_root" >&2
     return 1

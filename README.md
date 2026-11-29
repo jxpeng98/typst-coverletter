@@ -299,9 +299,8 @@ repeated outside the accessible first-page structure. Set
 documents.
 
 PDF title and author metadata are populated automatically via `set document`
-from the plain text of `profile.name` (and `title` for statements). Place your
-own `#set document(...)` rule after `#show: coverletter.with(...)` or
-`#show: statement.with(...)` to override either field.
+from the plain text of `profile.name` (and `title` for statements). Use `#set document(...)` to supply either field. An outer `set page(...)`
+rule supplies the paper size when `layout.paper` is omitted.
 
 ## Contacts
 

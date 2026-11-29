@@ -6,7 +6,6 @@
 
 #assert.eq(resolve-letter-config().repeat-header, true)
 #assert.eq(resolve-letter-config(layout: (repeat-header: false)).repeat-header, false)
-#assert.eq(resolve-letter-config().paper, "a4")
 #assert.eq(resolve-letter-config(layout: (paper: "us-letter")).paper, "us-letter")
 #assert.eq(resolve-letter-config().heading-1-size, 12pt)
 #assert.eq(resolve-letter-config(theme: (heading-1-size: 13pt)).heading-1-size, 13pt)
@@ -51,3 +50,8 @@ preserving the single-page layout and masthead geometry.
 Thank you for considering this sample application. I would welcome a
 hypothetical discussion of how my research and teaching could contribute to
 the fictional School.
+
+#context {
+  assert(calc.abs(page.width - 210mm) < 0.01pt)
+  assert(calc.abs(page.height - 297mm) < 0.01pt)
+}
