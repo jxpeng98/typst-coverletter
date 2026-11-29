@@ -9,3 +9,4 @@ template/statement.pdf
 .agents/runs/
 .agents/queue/
 .agents/sessions.json
+.build/
