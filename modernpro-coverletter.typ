@@ -182,7 +182,7 @@
   cl-title-size: none,
   supplement-size: none,
   line-stroke: none,
-  header-ascent: 1em,
+  header-ascent: none,
   first-line-indent: 0em,
   line-spacing: none,
   paragraph-spacing: none,
@@ -225,6 +225,7 @@
     (accent, _option(theme, "accent", none), link-colour),
     default: d.accent,
   )
+  let header-content-gap = _option(layout, "header-content-gap", rhythm.header-content-gap)
 
   (
     font: _first-filled(
@@ -261,7 +262,7 @@
     contact-icon-gap: _option(layout, "contact-icon-gap", _option(theme, "contact-icon-gap", d.contact-icon-gap)),
 
     rule-stroke: _first-filled((_option(layout, "rule-stroke", none), line-stroke), default: d.rule-stroke),
-    header-ascent: _option(layout, "header-ascent", header-ascent),
+    header-ascent: _option(layout, "header-ascent", _first-filled((header-ascent,), default: header-content-gap)),
     first-line-indent: _option(layout, "first-line-indent", first-line-indent),
     line-spacing: _option(layout, "line-spacing", _first-filled((line-spacing,), default: rhythm.line-spacing)),
     paragraph-spacing: _option(layout, "paragraph-spacing", _first-filled((paragraph-spacing,), default: rhythm.paragraph-spacing)),
@@ -287,7 +288,7 @@
 
     header-row-gap: _option(layout, "header-row-gap", rhythm.header-row-gap),
     header-rule-gap: _option(layout, "header-rule-gap", rhythm.header-rule-gap),
-    header-content-gap: _option(layout, "header-content-gap", rhythm.header-content-gap),
+    header-content-gap: header-content-gap,
     recipient-top-gap: _option(layout, "recipient-top-gap", rhythm.recipient-top-gap),
     recipient-line-spacing: _option(layout, "recipient-line-spacing", rhythm.recipient-line-spacing),
     recipient-subject-gap: _option(layout, "recipient-subject-gap", rhythm.recipient-subject-gap),
@@ -483,6 +484,8 @@
   } else {
     label
   }
+  set text(bottom-edge: "descender")
+  set par(spacing: 0pt, first-line-indent: 0em)
   block(breakable: false)[
     #grid(
       columns: (1fr, auto),
@@ -625,7 +628,7 @@
   cl-title-size: none,
   supplement-size: none,
   line-stroke: none,
-  header-ascent: 1em,
+  header-ascent: none,
   first-line-indent: 0em,
   line-spacing: none,
   paragraph-spacing: none,
@@ -755,7 +758,7 @@
   address-size: none,
   contact-size: none,
   line-stroke: none,
-  header-ascent: 1em,
+  header-ascent: none,
   first-line-indent: 0em,
   line-spacing: none,
   paragraph-spacing: none,

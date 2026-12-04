@@ -304,8 +304,6 @@ rule supplies the paper size when `layout.paper` is omitted.
 
 ## Contacts
 
-The adaptive header improvements described below are available in version 1.0.3.
-
 A contact may be linked, unlinked, or plain content, and may carry an optional
 `icon` exactly as in modernpro-cv:
 

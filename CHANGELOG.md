@@ -34,6 +34,10 @@
   `layout.repeat-header: false` keeps the previous behaviour.
 - Tightened recipient block line spacing to `recipient-line-spacing` while
   keeping the gap to the subject unchanged.
+- Tightened the continuation header to match `modernpro-cv`: its rule now sits
+  about 4pt below the running head, and `header-ascent` defaults to the
+  rhythm's `header-content-gap` (7pt / 12pt / 14pt) instead of `1em`, leaving
+  about 11pt between the rule and the body.
 - Declared `compiler = "0.15.0"` and excluded `/tests/` and `/scripts/` in
   `typst.toml`.
 
